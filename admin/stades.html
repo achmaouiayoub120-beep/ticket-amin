@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Stades - Admin Stade Ticket</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo">ST</div><div class="sidebar-brand">Stade Ticket<small>Administration</small></div></div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Principal</div>
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                <div class="sidebar-section-title">Gestion</div>
+                <a href="matchs.html" class="sidebar-link"><i class="fas fa-futbol"></i><span>Matchs</span></a>
+                <a href="stades.html" class="sidebar-link active"><i class="fas fa-building"></i><span>Stades</span></a>
+                <a href="tickets.html" class="sidebar-link"><i class="fas fa-ticket-alt"></i><span>Billets</span></a>
+                <a href="users.html" class="sidebar-link"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+                <div class="sidebar-section-title">Autre</div>
+                <a href="../frontend/matchs.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i><span>Voir le site</span></a>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="user-avatar" id="userAvatarSidebar">A</div><div class="user-info"><div class="user-name" id="userNameSidebar">Admin</div><div class="user-role">Administrateur</div></div></div></div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-title"><h1>Gestion des Stades</h1><p>Ajouter, modifier et supprimer des stades</p></div>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn-admin btn-admin-primary" onclick="openCreateStadeModal()">
+                        <i class="fas fa-plus"></i> Nouveau stade
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="admin-panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-building"></i> Tous les stades</div>
+                    </div>
+                    <div id="stadesTableContainer">
+                        <div class="admin-loading"><div class="admin-spinner"></div><span>Chargement...</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div class="admin-modal-overlay" id="stadeModal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h2 id="stadeModalTitle">Nouveau stade</h2>
+                <button class="modal-close" onclick="closeModal('stadeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="stadeForm">
+                    <input type="hidden" id="stadeId" value="">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nom du stade *</label>
+                            <input type="text" class="form-input" id="stadeNom" required placeholder="Ex: Stade Mohammed V">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ville *</label>
+                            <input type="text" class="form-input" id="stadeVille" required placeholder="Ex: Casablanca">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Capacite *</label>
+                            <input type="number" class="form-input" id="stadeCapacite" required min="0" placeholder="67000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Annee d'ouverture</label>
+                            <input type="number" class="form-input" id="stadeAnnee" min="1900" max="2030" placeholder="1955">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Adresse</label>
+                        <input type="text" class="form-input" id="stadeAdresse" placeholder="Ex: Boulevard Zerktouni">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="stadeDescription" placeholder="Description du stade..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-admin btn-admin-secondary" onclick="closeModal('stadeModal')">Annuler</button>
+                <button class="btn-admin btn-admin-primary" onclick="saveStade()"><i class="fas fa-save"></i> Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-modal-overlay" id="deleteStadeModal">
+        <div class="admin-modal" style="max-width: 400px;">
+            <div class="modal-header"><h2>Confirmer la suppression</h2><button class="modal-close" onclick="closeModal('deleteStadeModal')">&times;</button></div>
+            <div class="modal-body"><p style="color: var(--admin-text-secondary);">Etes-vous sur de vouloir supprimer ce stade ?</p></div>
+            <div class="modal-footer">
+                <button class="btn-admin btn-admin-secondary" onclick="closeModal('deleteStadeModal')">Annuler</button>
+                <button class="btn-admin btn-admin-danger" onclick="confirmDeleteStade()"><i class="fas fa-trash"></i> Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="admin.js"></script>
+    <script>
+        let deleteStadeId = null;
+
+        async function loadAdminStades() {
+            const container = document.getElementById('stadesTableContainer');
+            const data = await adminFetch('list_stades');
+
+            if (data.success) {
+                const stades = data.data;
+                if (stades.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-building"></i><h3>Aucun stade</h3></div>';
+                    return;
+                }
+
+                let html = `<table class="admin-table"><thead><tr>
+                    <th>Nom</th><th>Ville</th><th>Capacite</th><th>Annee</th><th>Matchs</th><th>Actions</th>
+                </tr></thead><tbody>`;
+
+                stades.forEach(s => {
+                    html += `<tr>
+                        <td style="font-weight:600;">${s.nom}</td>
+                        <td>${s.ville}</td>
+                        <td>${parseInt(s.capacite).toLocaleString('fr-FR')}</td>
+                        <td>${s.annee_ouverture || '-'}</td>
+                        <td><span class="badge badge-info">${s.nb_matchs}</span></td>
+                        <td><div class="action-group">
+                            <button class="btn-admin-icon" title="Modifier" onclick="editStade(${s.id}, '${s.nom.replace(/'/g, "\\'")}', '${s.ville}', ${s.capacite}, ${s.annee_ouverture || 0}, '${(s.adresse || '').replace(/'/g, "\\'")}', '${(s.description || '').replace(/'/g, "\\'")}')"><i class="fas fa-pen"></i></button>
+                            <button class="btn-admin-icon danger" title="Supprimer" onclick="promptDeleteStade(${s.id})"><i class="fas fa-trash"></i></button>
+                        </div></td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+        }
+
+        function openCreateStadeModal() {
+            document.getElementById('stadeModalTitle').textContent = 'Nouveau stade';
+            document.getElementById('stadeForm').reset();
+            document.getElementById('stadeId').value = '';
+            openModal('stadeModal');
+        }
+
+        function editStade(id, nom, ville, capacite, annee, adresse, description) {
+            document.getElementById('stadeModalTitle').textContent = 'Modifier le stade';
+            document.getElementById('stadeId').value = id;
+            document.getElementById('stadeNom').value = nom;
+            document.getElementById('stadeVille').value = ville;
+            document.getElementById('stadeCapacite').value = capacite;
+            document.getElementById('stadeAnnee').value = annee || '';
+            document.getElementById('stadeAdresse').value = adresse;
+            document.getElementById('stadeDescription').value = description;
+            openModal('stadeModal');
+        }
+
+        async function saveStade() {
+            const id = document.getElementById('stadeId').value;
+            const action = id ? 'update_stade' : 'create_stade';
+
+            const params = {
+                nom: document.getElementById('stadeNom').value,
+                ville: document.getElementById('stadeVille').value,
+                capacite: document.getElementById('stadeCapacite').value,
+                annee_ouverture: document.getElementById('stadeAnnee').value,
+                adresse: document.getElementById('stadeAdresse').value,
+                description: document.getElementById('stadeDescription').value
+            };
+            if (id) params.id = id;
+
+            const data = await adminFetch(action, params, 'POST');
+            if (data.success) {
+                showToast(id ? 'Stade mis a jour' : 'Stade cree avec succes');
+                closeModal('stadeModal');
+                loadAdminStades();
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        function promptDeleteStade(id) { deleteStadeId = id; openModal('deleteStadeModal'); }
+
+        async function confirmDeleteStade() {
+            if (!deleteStadeId) return;
+            const data = await adminFetch('delete_stade', { id: deleteStadeId }, 'POST');
+            if (data.success) {
+                showToast('Stade supprime');
+                closeModal('deleteStadeModal');
+                loadAdminStades();
+            } else {
+                showToast(data.message, 'error');
+            }
+            deleteStadeId = null;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAdmin = await checkAdminAuth();
+            if (isAdmin) loadAdminStades();
+        });
+    </script>
+</body>
+</html>

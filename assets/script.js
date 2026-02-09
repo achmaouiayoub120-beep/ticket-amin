@@ -105,30 +105,33 @@ function validateForm(formId) {
     return isValid;
 }
 
-// ✅ FONCTION CORRIGÉE - Navigation unifiée pour toutes les pages
+// Navigation unifiee pour toutes les pages (avec detection admin)
 function updateNavigation() {
-    checkAuth().then(isAuth => {
-        const navLinks = document.getElementById('navLinks');
-        if (navLinks) {
-            if (isAuth) {
-                // ✅ Navigation complète avec TOUS les liens
+    fetch(`${API_BASE}/auth.php?action=check`)
+        .then(r => r.json())
+        .then(data => {
+            const navLinks = document.getElementById('navLinks');
+            if (!navLinks) return;
+            
+            if (data.success) {
+                const isAdmin = data.data && data.data.role === 'admin';
                 navLinks.innerHTML = `
-                    <li><a href="competitions.html">Compétitions</a></li>
+                    <li><a href="competitions.html">Competitions</a></li>
                     <li><a href="matchs.html">Matchs</a></li>
                     <li><a href="stades.html">Stades</a></li>
                     <li><a href="tickets.html">Mes Tickets</a></li>
-                    <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+                    ${isAdmin ? '<li><a href="../admin/dashboard.html" class="nav-admin-link">Admin</a></li>' : ''}
+                    <li><a href="#" onclick="logout(); return false;">Deconnexion</a></li>
                 `;
             } else {
-                // Navigation pour utilisateurs non connectés
                 navLinks.innerHTML = `
                     <li><a href="index.html">Accueil</a></li>
                     <li><a href="login.html">Connexion</a></li>
                     <li><a href="register.html">Inscription</a></li>
                 `;
             }
-        }
-    });
+        })
+        .catch(() => {});
 }
 
 // Initialiser la navigation au chargement

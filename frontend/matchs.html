@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matchs - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="page-matchs">
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="matchs-header">
+                <h2 class="card-header" id="pageTitle">⚽ Matchs disponibles</h2>
+                <div id="filterInfo" class="filter-info"></div>
+            </div>
+            
+            <div id="alert" class="alert"></div>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement des matchs...</p>
+            </div>
+            
+            <div id="matchsContainer" class="matchs-grid" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        // ✅ MAPPING CORRECT DES LOGOS COMPÉTITIONS
+        const COMPETITION_LOGOS = {
+            'Botola Pro': '../assets/logos/competitions/botola-pro.png',
+            'CAN - Coupe d\'Afrique': '../assets/logos/competitions/can.png',
+            'Coupe Arabe': '../assets/logos/competitions/coupe-arabe.png',
+            'Coupe du Trône': '../assets/logos/competitions/coupe-du-trone.png',
+            'Super Coupe': '../assets/logos/competitions/super-coupe.png',
+            'CAF Champions League': '../assets/logos/competitions/caf-champions-league.png',
+            'CAF Confederation Cup': '../assets/logos/competitions/caf-confederation-cup.png'
+        };
+        
+        const DEFAULT_LOGO = '../assets/logos/competitions/default.png';
+const clubLogos = {
+    'Raja Casablanca': '../assets/logos/clubs/raja.png',
+    'Wydad Casablanca': '../assets/logos/clubs/wydad.png',
+    'FAR Rabat': '../assets/logos/clubs/asfar.png',
+    'FUS Rabat': '../assets/logos/clubs/fus.png',
+    'MAS Fès': '../assets/logos/clubs/mas.png',
+    'Hassania Agadir': '../assets/logos/clubs/hassania.png',
+    'Ittihad Tanger': '../assets/logos/clubs/ittihad.png',
+    'Kawkab Marrakech': '../assets/logos/clubs/kawkab.png',
+
+    // Sélections & clubs ajoutés
+    'Maroc': '../assets/logos/clubs/maroc.png',
+    'Sénégal': '../assets/logos/clubs/senegal.png',
+    'RS Berkane': '../assets/logos/clubs/berkane.png',
+
+    // ✅ AL AHLY
+    'Al Ahly': '../assets/logos/clubs/ahly.png',
+    'Al Ahly SC': '../assets/logos/clubs/ahly.png',
+    'Ahly': '../assets/logos/clubs/ahly.png',
+
+    // Variantes ASFAR
+    'ASFAR': '../assets/logos/clubs/asfar.png',
+    'AS FAR': '../assets/logos/clubs/asfar.png'
+};
+
+        function getClubLogo(teamName) {
+            return clubLogos[teamName] || '../assets/logos/clubs/default.png';
+        }
+        
+        function getCompetitionLogo(competitionName) {
+            return COMPETITION_LOGOS[competitionName] || DEFAULT_LOGO;
+        }
+
+        async function loadMatchs() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('matchsContainer');
+            const pageTitle = document.getElementById('pageTitle');
+            const filterInfo = document.getElementById('filterInfo');
+            
+            // Récupérer les paramètres de l'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const competitionId = urlParams.get('competition');
+            const stadeId = urlParams.get('stade_id');
+            const stadeName = urlParams.get('stade_name');
+            
+            try {
+                // Mettre à jour le titre selon le filtre
+                if (competitionId) {
+                    const compResponse = await fetch(`../backend/competitions.php?action=get&id=${competitionId}`);
+                    const compData = await compResponse.json();
+                    
+                    if (compData.success) {
+                        pageTitle.innerHTML = `⚽ Matchs — <span class="highlight">${compData.data.name}</span>`;
+                        
+                        // ✅ Utiliser le mapping
+                        const logoPath = getCompetitionLogo(compData.data.name);
+                        
+                        filterInfo.innerHTML = `
+                            <div class="filter-badge">
+                                <img src="${logoPath}" 
+                                     alt="${compData.data.name}"
+                                     onerror="this.src='${DEFAULT_LOGO}'">
+                                <span>${compData.data.name}</span>
+                            </div>
+                        `;
+                    }
+                } else if (stadeId && stadeName) {
+                    const decodedName = decodeURIComponent(stadeName);
+                    pageTitle.innerHTML = `⚽ Matchs — <span class="highlight">${decodedName}</span>`;
+                    filterInfo.innerHTML = `
+                        <div class="filter-badge">
+                            <span class="filter-icon">🏟️</span>
+                            <span>${decodedName}</span>
+                        </div>
+                    `;
+                } else {
+                    pageTitle.textContent = '⚽ Tous les matchs disponibles';
+                    filterInfo.innerHTML = '';
+                }
+                
+                // Construire l'URL de l'API
+                let url = '../backend/matchs.php?action=list';
+                if (competitionId) {
+                    url += `&competition_id=${competitionId}`;
+                }
+                if (stadeId) {
+                    url += `&stade_id=${stadeId}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (data.success && data.data.length > 0) {
+                    container.style.display = 'grid';
+                    container.innerHTML = data.data.map(match => {
+                        // ✅ Utiliser les mappings
+                        const competitionLogo = getCompetitionLogo(match.competition_name);
+                        const homeLogo = getClubLogo(match.equipe_domicile);
+                        const awayLogo = getClubLogo(match.equipe_exterieure);
+                        
+                        return `
+                        <div class="match-card" onclick="selectMatch(${match.id})">
+                            <!-- Badge compétition -->
+                            <div class="match-competition-badge">
+                                <img src="${competitionLogo}" 
+                                     alt="${match.competition_name}"
+                                     onerror="this.src='${DEFAULT_LOGO}'">
+                                <span class="competition-label">${match.competition_name}</span>
+                            </div>
+                            
+                            ${match.journee ? `<div class="match-journee">${match.journee}</div>` : ''}
+                            
+                            <!-- Équipes avec logos -->
+                            <div class="match-teams-container">
+                                <div class="team-block">
+                                    <img src="${homeLogo}" 
+                                         alt="${match.equipe_domicile}" 
+                                         class="team-logo"
+                                         onerror="this.src='../assets/logos/clubs/default.png'">
+                                    <div class="team-name">${match.equipe_domicile}</div>
+                                </div>
+                                
+                                <span class="match-vs">VS</span>
+                                
+                                <div class="team-block">
+                                    <img src="${awayLogo}" 
+                                         alt="${match.equipe_exterieure}" 
+                                         class="team-logo"
+                                         onerror="this.src='../assets/logos/clubs/default.png'">
+                                    <div class="team-name">${match.equipe_exterieure}</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Infos match -->
+                            <div class="match-info">
+                                <div class="match-info-item">
+                                    <span class="info-icon">🏟</span>
+                                    <span><strong>${match.stade_nom}</strong></span>
+                                </div>
+                                <div class="match-info-item">
+                                    <span class="info-icon">🏙️</span>
+                                    <span>${match.ville}</span>
+                                </div>
+                                <div class="match-info-item">
+                                    <span class="info-icon">📅</span>
+                                    <span>${formatDate(match.date_match)}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Footer -->
+                            <div class="match-footer">
+                                <div class="match-price">${formatPrice(match.prix_ticket)}</div>
+                                <div class="match-places">
+                                    <span class="places-icon">🎫</span>
+                                    ${match.places_disponibles} places
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-reserve" onclick="event.stopPropagation(); selectMatch(${match.id})">
+                                Réserver
+                            </button>
+                        </div>
+                    `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">😔</div>
+                            <h3>Aucun match disponible</h3>
+                            <p>Il n'y a actuellement aucun match correspondant à votre recherche.</p>
+                            <a href="matchs.html" class="btn btn-primary">Voir tous les matchs</a>
+                        </div>
+                    `;
+                    container.style.display = 'block';
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                showAlert('Erreur lors du chargement des matchs', 'error');
+                console.error(error);
+            }
+        }
+        
+        function selectMatch(matchId) {
+            window.location.href = `reservation.html?match_id=${matchId}`;
+        }
+        
+        // Chargement automatique
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await requireAuth();
+            if (isAuth) {
+                loadMatchs();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compétitions - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/planning-moderne.css">
+</head>
+<body class="page-matchs">
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="card-header">🏆 Compétitions</h2>
+            <div id="alert" class="alert"></div>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement des compétitions...</p>
+            </div>
+            <div id="competitionsContainer" class="competitions-grid" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Planning Moderne -->
+    <div id="planningModal" class="modal" style="display: none;">
+        <div class="modal-content-large">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="planningContent"></div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script src="../assets/planning-moderne.js"></script>
+    <script>
+        // Mapping des logos de compétitions
+        const COMPETITION_LOGOS = {
+            'Botola Pro': '../assets/logos/competitions/botola-pro.png',
+            'CAN - Coupe d\'Afrique': '../assets/logos/competitions/can.png',
+            'Coupe Arabe': '../assets/logos/competitions/coupe-arabe.png',
+            'Coupe du Trône': '../assets/logos/competitions/coupe-du-trone.png',
+            'Super Coupe': '../assets/logos/competitions/super-coupe.png',
+            'CAF Champions League': '../assets/logos/competitions/caf-champions-league.png',
+            'CAF Confederation Cup': '../assets/logos/competitions/caf-confederation-cup.png'
+        };
+        
+        const DEFAULT_LOGO = '../assets/logos/competitions/default.png';
+        
+        // Mapping des logos de clubs
+        const clubLogos = {
+            'Raja Casablanca': '../assets/logos/clubs/raja.png',
+            'Wydad Casablanca': '../assets/logos/clubs/wydad.png',
+            'FAR Rabat': '../assets/logos/clubs/asfar.png',
+            'FUS Rabat': '../assets/logos/clubs/fus.png',
+            'MAS Fès': '../assets/logos/clubs/mas.png',
+            'Hassania Agadir': '../assets/logos/clubs/hassania.png',
+            'Ittihad Tanger': '../assets/logos/clubs/ittihad.png',
+            'Kawkab Marrakech': '../assets/logos/clubs/kawkab.png',
+            'Maroc': '../assets/logos/clubs/maroc.png',
+            'Sénégal': '../assets/logos/clubs/senegal.png',
+            'RS Berkane': '../assets/logos/clubs/berkane.png',
+            'Al Ahly': '../assets/logos/clubs/ahly.png',
+            'Al Ahly SC': '../assets/logos/clubs/ahly.png',
+            'Ahly': '../assets/logos/clubs/ahly.png',
+            'ASFAR': '../assets/logos/clubs/asfar.png',
+            'AS FAR': '../assets/logos/clubs/asfar.png'
+        };
+        
+        function getClubLogo(teamName) {
+            return clubLogos[teamName] || '../assets/logos/clubs/default.png';
+        }
+
+        async function loadCompetitions() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('competitionsContainer');
+            
+            try {
+                const response = await fetch('../backend/competitions.php?action=list');
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (data.success && data.data.length > 0) {
+                    container.style.display = 'grid';
+                    container.innerHTML = data.data.map(comp => {
+                        const logoPath = COMPETITION_LOGOS[comp.name] || DEFAULT_LOGO;
+                        
+                        return `
+                            <div class="competition-card-large">
+                                <div class="competition-logo-large">
+                                    <img src="${logoPath}" 
+                                         alt="${comp.name}"
+                                         onerror="this.src='${DEFAULT_LOGO}'">
+                                </div>
+                                <h3 class="competition-name-large">${comp.name}</h3>
+                                <div class="competition-stats">
+                                    <div class="stat-item">
+                                        <span class="stat-icon">📅</span>
+                                        <span>${comp.nb_matchs || 0} match(s)</span>
+                                    </div>
+                                </div>
+                                <div class="competition-actions">
+                                    <button class="btn btn-primary btn-full" onclick="window.location.href='matchs.html?competition=${comp.id}'">
+                                        Voir les matchs
+                                    </button>
+                                    <button class="btn btn-secondary btn-full" onclick="showPlanning(${comp.id})">
+                                        📋 Planning complet
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 40px;">Aucune compétition disponible.</p>';
+                    container.style.display = 'block';
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                showAlert('Erreur lors du chargement des compétitions', 'error');
+                console.error(error);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await requireAuth();
+            if (isAuth) {
+                loadCompetitions();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stades du Maroc - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/stades-premium.css">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="page-stades-premium">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-futbol"></i>
+                <span>STADE TICKET</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html"><i class="fas fa-trophy"></i> Compétitions</a></li>
+                <li><a href="matchs.html"><i class="fas fa-calendar-alt"></i> Matchs</a></li>
+                <li><a href="stades.html" class="active"><i class="fas fa-stadium"></i> Stades</a></li>
+                <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i> Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="stades-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-icon">
+                <i class="fas fa-stadium"></i>
+            </div>
+            <h1 class="hero-title">
+                <span class="gradient-text">Stades Légendaires</span>
+                <span class="hero-subtitle">du Royaume du Maroc</span>
+            </h1>
+            <p class="hero-description">
+                Découvrez les temples du football marocain où se jouent les plus grandes rencontres
+            </p>
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <i class="fas fa-building"></i>
+                    <div class="stat-number" id="totalStades">8</div>
+                    <div class="stat-label">Stades</div>
+                </div>
+                <div class="stat-box">
+                    <i class="fas fa-users"></i>
+                    <div class="stat-number" id="totalCapacity">350K+</div>
+                    <div class="stat-label">Places</div>
+                </div>
+                <div class="stat-box">
+                    <i class="fas fa-calendar-check"></i>
+                    <div class="stat-number" id="totalMatches">40+</div>
+                    <div class="stat-label">Matchs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container Principal -->
+    <div class="container-premium">
+        <!-- Alerts -->
+        <div id="alert" class="alert"></div>
+        
+        <!-- Loading -->
+        <div id="loading" class="loading-premium">
+            <div class="spinner-premium"></div>
+            <p>Chargement des stades...</p>
+        </div>
+        
+        <!-- Grid des Stades -->
+        <div id="stadesGrid" class="stades-grid-premium" style="display: none;"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-premium">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-futbol"></i> Stade Ticket</h3>
+                <p>Votre plateforme de réservation de billets de football au Maroc</p>
+            </div>
+            <div class="footer-section">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="competitions.html">Compétitions</a></li>
+                    <li><a href="matchs.html">Matchs</a></li>
+                    <li><a href="stades.html">Stades</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope"></i> contact@stadeticket.ma</p>
+                <p><i class="fas fa-phone"></i> +212 5XX-XXXXXX</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Stade Ticket - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="../assets/script.js"></script>
+    <script src="../assets/stades-premium.js"></script>
+</body>
+</html>

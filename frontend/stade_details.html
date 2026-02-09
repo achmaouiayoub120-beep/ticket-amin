@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails Stade - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/stades-premium.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="page-stade-details">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-futbol"></i>
+                <span>STADE TICKET</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html"><i class="fas fa-trophy"></i> Compétitions</a></li>
+                <li><a href="matchs.html"><i class="fas fa-calendar-alt"></i> Matchs</a></li>
+                <li><a href="stades.html" class="active"><i class="fas fa-stadium"></i> Stades</a></li>
+                <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i> Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Loading -->
+    <div id="loading" class="loading-premium">
+        <div class="spinner-premium"></div>
+        <p>Chargement des détails...</p>
+    </div>
+
+    <!-- Hero Header du Stade -->
+    <div id="stadeHeader" class="stade-details-hero" style="display: none;">
+        <!-- Sera rempli par JS -->
+    </div>
+
+    <!-- Container Détails -->
+    <div class="container-premium">
+        <div id="alert" class="alert"></div>
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="stades.html"><i class="fas fa-stadium"></i> Stades</a>
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumbStade">Détails</span>
+        </div>
+
+        <!-- Grid Infos + Map -->
+        <div id="stadeInfoSection" class="stade-info-grid" style="display: none;">
+            <!-- Sera rempli par JS -->
+        </div>
+
+        <!-- Section Matchs -->
+        <div id="matchesSection" class="matches-section" style="display: none;">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-calendar-alt"></i>
+                    Matchs à venir dans ce stade
+                </h2>
+                <div class="matches-counter">
+                    <span id="matchesCount">0</span> match(s)
+                </div>
+            </div>
+            <div id="matchesGrid" class="matches-grid-details">
+                <!-- Sera rempli par JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-premium">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-futbol"></i> Stade Ticket</h3>
+                <p>Votre plateforme de réservation de billets de football au Maroc</p>
+            </div>
+            <div class="footer-section">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="competitions.html">Compétitions</a></li>
+                    <li><a href="matchs.html">Matchs</a></li>
+                    <li><a href="stades.html">Stades</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope"></i> contact@stadeticket.ma</p>
+                <p><i class="fas fa-phone"></i> +212 5XX-XXXXXX</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Stade Ticket - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="../assets/script.js"></script>
+    <script src="../assets/stade-details.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réservation - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/reservation-wizard.css">
+</head>
+<body class="page-matchs">
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="alert" class="alert"></div>
+        
+        <!-- Loading -->
+        <div id="loading" class="loading" style="display: flex;">
+            <div class="spinner"></div>
+            <p>Chargement des informations du match...</p>
+        </div>
+        
+        <!-- Wizard Container -->
+        <div id="wizardContainer" class="reservation-wizard-container" style="display: none;">
+            <!-- Indicateurs d'étapes -->
+            <div class="wizard-steps">
+                <div class="wizard-step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Détails du match</div>
+                </div>
+                <div class="wizard-step">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Choix des billets</div>
+                </div>
+                <div class="wizard-step">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Récapitulatif</div>
+                </div>
+            </div>
+            
+            <!-- Contenu des étapes -->
+            <div class="wizard-content">
+                <!-- Étape 1 : Détails du match -->
+                <div id="step1" class="step-content active">
+                    <div id="matchDetailsContainer"></div>
+                </div>
+                
+                <!-- Étape 2 : Choix des billets -->
+                <div id="step2" class="step-content">
+                    <div id="ticketSelectorContainer"></div>
+                </div>
+                
+                <!-- Étape 3 : Récapitulatif -->
+                <div id="step3" class="step-content">
+                    <div id="summaryContainer"></div>
+                    
+                    <div style="background: #FFF3CD; border: 2px solid #FFC107; border-radius: 12px; padding: 20px; margin-top: 25px;">
+                        <h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Important</h4>
+                        <p style="margin: 0; color: #856404; line-height: 1.6;">
+                            Après validation, vous serez redirigé vers la page de paiement. 
+                            Votre réservation sera maintenue pendant 15 minutes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Boutons de navigation -->
+            <div class="wizard-navigation">
+                <button id="prevBtn" class="wizard-btn btn-previous" onclick="prevStep()" style="display: none;">
+                    ← Précédent
+                </button>
+                <button id="nextBtn" class="wizard-btn btn-next" onclick="nextStep()">
+                    Suivant →
+                </button>
+                <button id="submitBtn" class="wizard-btn btn-submit" onclick="submitReservation()" style="display: none;">
+                    🎫 Confirmer la réservation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script src="../assets/reservation-wizard.js"></script>
+    <script>
+        // Mapping des logos de clubs
+        const clubLogos = {
+            'Raja Casablanca': '../assets/logos/clubs/raja.png',
+            'Wydad Casablanca': '../assets/logos/clubs/wydad.png',
+            'FAR Rabat': '../assets/logos/clubs/asfar.png',
+            'FUS Rabat': '../assets/logos/clubs/fus.png',
+            'MAS Fès': '../assets/logos/clubs/mas.png',
+            'Hassania Agadir': '../assets/logos/clubs/hassania.png',
+            'Ittihad Tanger': '../assets/logos/clubs/ittihad.png',
+            'Kawkab Marrakech': '../assets/logos/clubs/kawkab.png',
+            'Maroc': '../assets/logos/clubs/maroc.png',
+            'Sénégal': '../assets/logos/clubs/senegal.png',
+            'RS Berkane': '../assets/logos/clubs/berkane.png',
+            'Al Ahly': '../assets/logos/clubs/ahly.png',
+            'Al Ahly SC': '../assets/logos/clubs/ahly.png',
+            'Ahly': '../assets/logos/clubs/ahly.png',
+            'ASFAR': '../assets/logos/clubs/asfar.png',
+            'AS FAR': '../assets/logos/clubs/asfar.png'
+        };
+        
+        function getClubLogo(teamName) {
+            return clubLogos[teamName] || '../assets/logos/clubs/default.png';
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await requireAuth();
+            if (isAuth) {
+                loadMatchForReservation();
+            }
+        });
+    </script>
+</body>
+</html>

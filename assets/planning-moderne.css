@@ -1,0 +1,422 @@
+/* ========================================
+   PLANNING MODERNE - STYLE FRMF
+   ======================================== */
+
+:root {
+    --primary-green: #1CA351;
+    --dark-blue: #0A1A3A;
+    --accent-orange: #FF6B35;
+    --light-bg: #F8F9FA;
+    --card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --hover-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+/* MODAL PLANNING MODERNE */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 26, 58, 0.95);
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content-large {
+    position: relative;
+    background: #FFFFFF;
+    margin: 2% auto;
+    width: 95%;
+    max-width: 1400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 40px;
+    font-weight: 300;
+    color: #666;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+}
+
+.modal-close:hover {
+    color: #FF6B35;
+    background: #FFF;
+    transform: rotate(90deg);
+}
+
+/* HEADER PLANNING */
+.planning-header {
+    background: linear-gradient(135deg, var(--primary-green) 0%, #159A42 100%);
+    padding: 40px 50px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    border-radius: 24px 24px 0 0;
+}
+
+.planning-logo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    background: white;
+    padding: 15px;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.planning-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.planning-header p {
+    margin: 0 0 15px 0;
+    opacity: 0.95;
+    font-size: 1.1rem;
+}
+
+.planning-stats {
+    display: flex;
+    gap: 25px;
+    margin-top: 15px;
+}
+
+.planning-stats span {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* SÉLECTEUR DE JOURNÉE MODERNE */
+.journee-selector {
+    padding: 30px 50px 20px;
+    background: var(--light-bg);
+    border-bottom: 2px solid #E9ECEF;
+}
+
+.journee-selector label {
+    display: block;
+    font-weight: 600;
+    color: var(--dark-blue);
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
+.journee-dropdown {
+    width: 100%;
+    max-width: 400px;
+    padding: 15px 20px;
+    font-size: 1.05rem;
+    border: 2px solid #DEE2E6;
+    border-radius: 12px;
+    background: white;
+    color: var(--dark-blue);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230A1A3A' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 45px;
+}
+
+.journee-dropdown:hover {
+    border-color: var(--primary-green);
+    box-shadow: 0 4px 12px rgba(28, 163, 81, 0.15);
+}
+
+.journee-dropdown:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 4px rgba(28, 163, 81, 0.1);
+}
+
+/* CONTAINER JOURNÉES */
+.planning-journees {
+    padding: 20px 50px 50px;
+}
+
+/* SECTION JOURNÉE */
+.journee-section {
+    margin-bottom: 50px;
+    display: none; /* Caché par défaut */
+}
+
+.journee-section.active {
+    display: block;
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.journee-title {
+    font-size: 1.8rem;
+    color: var(--dark-blue);
+    margin: 0 0 25px 0;
+    font-weight: 700;
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--primary-green);
+    display: inline-block;
+}
+
+/* GRILLE DE MATCHS */
+.matchs-list-planning {
+    display: grid;
+    gap: 20px;
+}
+
+/* CARD MATCH MODERNE */
+.match-card-planning {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    padding: 25px 30px;
+    display: grid;
+    grid-template-columns: 2fr 3fr auto;
+    gap: 25px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid transparent;
+}
+
+.match-card-planning:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--hover-shadow);
+    border-color: var(--primary-green);
+}
+
+/* ÉQUIPES */
+.match-teams-planning {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-weight: 700;
+    color: var(--dark-blue);
+    font-size: 1.15rem;
+}
+
+.match-teams-planning .team {
+    flex: 1;
+    text-align: center;
+}
+
+.match-teams-planning .vs {
+    color: var(--primary-green);
+    font-weight: 900;
+    font-size: 0.9rem;
+    background: rgba(28, 163, 81, 0.1);
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+/* DÉTAILS MATCH */
+.match-details-planning {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    font-size: 0.95rem;
+    color: #495057;
+}
+
+.match-details-planning > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.match-details-planning .icon {
+    font-size: 1.1rem;
+}
+
+/* BOUTON RÉSERVER */
+.match-card-planning .btn {
+    white-space: nowrap;
+    padding: 12px 30px;
+    font-weight: 600;
+    min-width: 130px;
+}
+
+/* VERSION TABLEAU (Alternative) */
+.planning-table {
+    width: 100%;
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+.planning-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.planning-table thead {
+    background: var(--dark-blue);
+    color: white;
+}
+
+.planning-table th {
+    padding: 18px 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.planning-table tbody tr {
+    border-bottom: 1px solid #E9ECEF;
+    transition: background 0.2s ease;
+}
+
+.planning-table tbody tr:hover {
+    background: rgba(28, 163, 81, 0.05);
+}
+
+.planning-table td {
+    padding: 20px 15px;
+    color: #495057;
+}
+
+.planning-table .team-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: var(--dark-blue);
+}
+
+.planning-table .team-logo {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    .modal-content-large {
+        width: 98%;
+        margin: 1% auto;
+    }
+    
+    .planning-header {
+        padding: 30px;
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .planning-journees {
+        padding: 20px 30px 40px;
+    }
+    
+    .match-card-planning {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px;
+    }
+    
+    .match-details-planning {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .planning-header h2 {
+        font-size: 1.6rem;
+    }
+    
+    .planning-logo {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .journee-selector {
+        padding: 20px;
+    }
+    
+    .planning-journees {
+        padding: 15px 20px 30px;
+    }
+    
+    .journee-title {
+        font-size: 1.4rem;
+    }
+    
+    .match-teams-planning {
+        font-size: 1rem;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .match-teams-planning .vs {
+        transform: rotate(90deg);
+    }
+}
+
+/* ANIMATIONS DE CHARGEMENT */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.loading-skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite;
+    border-radius: 12px;
+}

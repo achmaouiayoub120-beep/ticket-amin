@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="page-login">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="register.html">Inscription</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 500px; margin: 80px auto;">
+            <!-- Glassmorphism Card -->
+            <div class="glass-card">
+                <h2 class="card-header"> Connexion</h2>
+                <div id="alert" class="alert"></div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email"> Email</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="votre@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"> Mot de passe</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                        Se connecter →
+                    </button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.2);">
+                    <p style="color: rgba(255, 255, 255, 0.8); margin-bottom: 10px;">
+                        Pas encore de compte ?
+                    </p>
+                    <a href="register.html" style="color: var(--accent-color); font-weight: 700; text-decoration: none; font-size: 1.1rem;">
+                        Inscrivez-vous maintenant →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info sécurité -->
+            <div style="text-align: center; margin-top: 30px; color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                <p>🔒 Connexion sécurisée et cryptée</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateForm('loginForm')) {
+                showAlert('Veuillez remplir tous les champs correctement', 'error');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            formData.append('action', 'login');
+            
+            try {
+                const response = await fetch('../backend/auth.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Connexion réussie ! Redirection...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'matchs.html';
+                    }, 1000);
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erreur lors de la connexion', 'error');
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>

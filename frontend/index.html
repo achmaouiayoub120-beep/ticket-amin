@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stade Ticket - Réservez vos places de football</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="page-index-ultimate">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION FULL SCREEN - TERRAIN RÉEL -->
+    <section class="hero-stadium-ultimate">
+        <!-- Overlays pour effet professionnel -->
+        <div class="stadium-overlay-dark"></div>
+        <div class="stadium-overlay-gradient"></div>
+        
+        <!-- Particules flottantes -->
+        <div class="floating-particles">
+            <div class="particle particle-1"></div>
+            <div class="particle particle-2"></div>
+            <div class="particle particle-3"></div>
+            <div class="particle particle-4"></div>
+            <div class="particle particle-5"></div>
+            <div class="particle particle-6"></div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="hero-stadium-content">
+            <!-- Badge premium -->
+            <div class="premium-badge">
+                <span class="badge-dot"></span>
+                <span class="badge-label">BILLETTERIE OFFICIELLE</span>
+            </div>
+
+            <!-- Titre principal avec effet 3D -->
+            <h1 class="stadium-main-title">
+                <span class="title-welcome">BIENVENUE SUR</span>
+                <span class="title-brand">STADE TICKET</span>
+            </h1>
+
+            <!-- Slogan accrocheur -->
+            <p class="stadium-tagline">
+                Réservez vos billets pour les plus beaux matchs de football.<br>
+                Vivez l'émotion du stade en un clic.
+            </p>
+
+            <!-- Boutons d'action premium -->
+            <div class="action-buttons-ultimate">
+                <a href="login.html" class="ultimate-btn btn-connect">
+                    <span class="btn-content">
+                        <span class="btn-label">SE CONNECTER</span>
+                        <span class="btn-arrow">→</span>
+                    </span>
+                </a>
+                <a href="register.html" class="ultimate-btn btn-register">
+                    <span class="btn-content">
+                        <span class="btn-label">S'INSCRIRE</span>
+                        <span class="btn-arrow">✨</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Indicateur de scroll -->
+        <div class="scroll-down-indicator">
+            <span class="scroll-text">Découvrir</span>
+            <div class="scroll-icon">
+                <div class="scroll-mouse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION COMMENT ÇA MARCHE -->
+    <section class="how-it-works-ultimate">
+        <div class="container">
+            <!-- En-tête de section -->
+            <div class="section-head-ultimate">
+                <span class="section-tag">PROCESSUS SIMPLE</span>
+                <h2 class="section-heading">Comment ça marche ?</h2>
+                <div class="heading-line"></div>
+            </div>
+
+            <!-- Grille des étapes -->
+            <div class="steps-ultimate-grid">
+                <!-- Étape 1 -->
+                <div class="step-ultimate-card">
+                    <div class="step-backdrop"></div>
+                    <div class="step-num">01</div>
+                    <div class="step-icon-wrap">
+                        <div class="step-icon-circle green-gradient">
+                            <span class="step-emoji">👤</span>
+                        </div>
+                    </div>
+                    <h3 class="step-heading">Créez votre compte</h3>
+                    <p class="step-text">Inscription gratuite en 30 secondes. Commencez votre aventure football.</p>
+                    <div class="step-connector"></div>
+                </div>
+
+                <!-- Étape 2 -->
+                <div class="step-ultimate-card">
+                    <div class="step-backdrop"></div>
+                    <div class="step-num">02</div>
+                    <div class="step-icon-wrap">
+                        <div class="step-icon-circle blue-gradient">
+                            <span class="step-emoji">⚽</span>
+                        </div>
+                    </div>
+                    <h3 class="step-heading">Choisissez un match</h3>
+                    <p class="step-text">Explorez notre catalogue complet de matchs disponibles.</p>
+                    <div class="step-connector"></div>
+                </div>
+
+                <!-- Étape 3 -->
+                <div class="step-ultimate-card">
+                    <div class="step-backdrop"></div>
+                    <div class="step-num">03</div>
+                    <div class="step-icon-wrap">
+                        <div class="step-icon-circle yellow-gradient">
+                            <span class="step-emoji">🎟️</span>
+                        </div>
+                    </div>
+                    <h3 class="step-heading">Réservez vos places</h3>
+                    <p class="step-text">Sélectionnez vos sièges et le nombre de billets souhaités.</p>
+                    <div class="step-connector"></div>
+                </div>
+
+                <!-- Étape 4 -->
+                <div class="step-ultimate-card">
+                    <div class="step-backdrop"></div>
+                    <div class="step-num">04</div>
+                    <div class="step-icon-wrap">
+                        <div class="step-icon-circle purple-gradient">
+                            <span class="step-emoji">💳</span>
+                        </div>
+                    </div>
+                    <h3 class="step-heading">Paiement sécurisé</h3>
+                    <p class="step-text">Confirmez et payez en toute sécurité. Recevez vos billets instantanément.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        // Rediriger vers matchs.html si déjà connecté
+        checkAuth().then(isAuth => {
+            if (isAuth) {
+                window.location.href = 'matchs.html';
+            }
+        });
+    </script>
+</body>
+</html>

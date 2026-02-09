@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Tickets - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="page-matchs">
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="card-header">Mes Tickets</h2>
+            <div id="alert" class="alert"></div>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement de vos tickets...</p>
+            </div>
+            <div id="ticketsContainer" class="tickets-list" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        async function loadTickets() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('ticketsContainer');
+            
+            try {
+                const response = await fetch('../backend/tickets.php?action=list');
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (data.success && data.data.length > 0) {
+                    container.style.display = 'flex';
+                    container.innerHTML = data.data.map(ticket => {
+                        const statusClass = `status-${ticket.statut}`;
+                        const statusText = {
+                            'reserve': 'Réservé',
+                            'paye': 'Payé',
+                            'annule': 'Annulé'
+                        };
+                        
+                        let actions = '';
+                        if (ticket.statut === 'reserve') {
+                            actions = `
+                                <div>
+                                    <a href="paiement.html?ticket_id=${ticket.id}" class="btn btn-success" style="margin-right: 10px;">Payer</a>
+                                    <button onclick="cancelTicket(${ticket.id})" class="btn btn-danger">Annuler</button>
+                                </div>
+                            `;
+                        }
+                        
+                        return `
+                            <div class="ticket-item">
+                                <div class="ticket-info">
+                                    <div class="ticket-reference">${ticket.reference}</div>
+                                    <div style="margin-top: 10px;">
+                                        <strong>${ticket.equipe_domicile} vs ${ticket.equipe_exterieure}</strong><br>
+                                        🏟 ${ticket.stade_nom}, ${ticket.ville}<br>
+                                        📅 ${formatDate(ticket.date_match)}<br>
+                                        🎫 ${ticket.quantite} billet(s) - ${formatPrice(ticket.prix_total)}
+                                    </div>
+                                    <span class="ticket-status ${statusClass}">${statusText[ticket.statut]}</span>
+                                </div>
+                                ${actions}
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 40px;">Vous n\'avez pas encore de tickets. <a href="competitions.html">Réservez-en un maintenant !</a></p>';
+                    container.style.display = 'block';
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                showAlert('Erreur lors du chargement des tickets', 'error');
+                console.error(error);
+            }
+        }
+        
+        async function cancelTicket(ticketId) {
+            if (!confirm('Êtes-vous sûr de vouloir annuler ce ticket ?')) {
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'cancel');
+                formData.append('ticket_id', ticketId);
+                
+                const response = await fetch('../backend/tickets.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Ticket annulé avec succès', 'success');
+                    loadTickets();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erreur lors de l\'annulation', 'error');
+                console.error(error);
+            }
+        }
+        
+        window.cancelTicket = cancelTicket;
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await requireAuth();
+            if (isAuth) {
+                loadTickets();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement - Stade Ticket</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/paiement-moderne.css">
+</head>
+<body class="page-matchs">
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚽ Stade Ticket</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="competitions.html">Compétitions</a></li>
+                <li><a href="matchs.html">Matchs</a></li>
+                <li><a href="stades.html">Stades</a></li>
+                <li><a href="tickets.html">Mes Tickets</a></li>
+                <li><a href="#" onclick="logout(); return false;">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="alert" class="alert"></div>
+        
+        <!-- Loading -->
+        <div id="loading" class="loading" style="display: flex;">
+            <div class="spinner"></div>
+            <p>Chargement des informations...</p>
+        </div>
+        
+        <!-- Payment Container -->
+        <div id="paymentContainer" class="payment-container" style="display: none;">
+            <!-- Header -->
+            <div class="payment-header">
+                <h1>💳 Finaliser votre paiement</h1>
+                <p>Sécurisez votre réservation en effectuant le paiement</p>
+            </div>
+            
+            <!-- Récapitulatif du ticket -->
+            <div id="ticketRecapContainer"></div>
+            
+            <!-- Méthodes de paiement -->
+            <div id="paymentMethodsContainer"></div>
+            
+            <!-- Récapitulatif du montant -->
+            <div id="amountSummaryContainer"></div>
+            
+            <!-- Boutons d'action -->
+            <div class="payment-actions">
+                <button class="btn-payment btn-cancel" onclick="cancelPayment()">
+                    ← Annuler
+                </button>
+                <button id="payBtn" class="btn-payment btn-pay" onclick="processPayment()" disabled>
+                    🔒 Payer maintenant
+                </button>
+            </div>
+            
+            <!-- Badges de sécurité -->
+            <div class="security-badges">
+                <div class="security-badge-item">
+                    <i>🔒</i>
+                    <span>Paiement sécurisé</span>
+                </div>
+                <div class="security-badge-item">
+                    <i>🛡️</i>
+                    <span>Protection des données</span>
+                </div>
+                <div class="security-badge-item">
+                    <i>✓</i>
+                    <span>Confirmation immédiate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/script.js"></script>
+    <script src="../assets/paiement-moderne.js"></script>
+    <script>
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await requireAuth();
+            if (isAuth) {
+                loadTicketForPayment();
+            }
+        });
+    </script>
+</body>
+</html>

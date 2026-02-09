@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Matchs - Admin Stade Ticket</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">ST</div>
+                <div class="sidebar-brand">Stade Ticket<small>Administration</small></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Principal</div>
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                <div class="sidebar-section-title">Gestion</div>
+                <a href="matchs.html" class="sidebar-link active"><i class="fas fa-futbol"></i><span>Matchs</span></a>
+                <a href="stades.html" class="sidebar-link"><i class="fas fa-building"></i><span>Stades</span></a>
+                <a href="tickets.html" class="sidebar-link"><i class="fas fa-ticket-alt"></i><span>Billets</span></a>
+                <a href="users.html" class="sidebar-link"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+                <div class="sidebar-section-title">Autre</div>
+                <a href="../frontend/matchs.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i><span>Voir le site</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="userAvatarSidebar">A</div>
+                    <div class="user-info"><div class="user-name" id="userNameSidebar">Admin</div><div class="user-role">Administrateur</div></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-title"><h1>Gestion des Matchs</h1><p>Ajouter, modifier et supprimer des matchs</p></div>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn-admin btn-admin-primary" onclick="openCreateMatchModal()">
+                        <i class="fas fa-plus"></i> Nouveau match
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="admin-panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-futbol"></i> Tous les matchs</div>
+                        <div class="panel-actions">
+                            <div class="search-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="search-input" id="searchInput" placeholder="Rechercher..." oninput="debounceSearch()">
+                            </div>
+                            <select class="filter-select" id="statusFilter" onchange="loadAdminMatchs()">
+                                <option value="">Tous les statuts</option>
+                                <option value="a_venir">A venir</option>
+                                <option value="en_cours">En cours</option>
+                                <option value="termine">Termine</option>
+                                <option value="annule">Annule</option>
+                            </select>
+                            <select class="filter-select" id="competitionFilter" onchange="loadAdminMatchs()">
+                                <option value="">Toutes les competitions</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="matchsTableContainer">
+                        <div class="admin-loading"><div class="admin-spinner"></div><span>Chargement...</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div class="admin-modal-overlay" id="matchModal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h2 id="matchModalTitle">Nouveau match</h2>
+                <button class="modal-close" onclick="closeModal('matchModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="matchForm">
+                    <input type="hidden" id="matchId" value="">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Equipe domicile *</label>
+                            <input type="text" class="form-input" id="equipeDomicile" required placeholder="Ex: Raja Casablanca">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Equipe exterieure *</label>
+                            <input type="text" class="form-input" id="equipeExterieure" required placeholder="Ex: Wydad Casablanca">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Competition *</label>
+                            <select class="form-select" id="competitionId" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Stade *</label>
+                            <select class="form-select" id="stadeId" required></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date et heure *</label>
+                            <input type="datetime-local" class="form-input" id="dateMatch" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Journee</label>
+                            <input type="text" class="form-input" id="journee" placeholder="Ex: J1, Finale">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Prix billet (MAD) *</label>
+                            <input type="number" class="form-input" id="prixTicket" required min="0" step="0.01" placeholder="100.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Places disponibles *</label>
+                            <input type="number" class="form-input" id="placesDisponibles" required min="0" placeholder="5000">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Statut</label>
+                        <select class="form-select" id="matchStatut">
+                            <option value="a_venir">A venir</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="termine">Termine</option>
+                            <option value="annule">Annule</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-admin btn-admin-secondary" onclick="closeModal('matchModal')">Annuler</button>
+                <button class="btn-admin btn-admin-primary" onclick="saveMatch()">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="admin-modal-overlay" id="deleteModal">
+        <div class="admin-modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Confirmer la suppression</h2>
+                <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--admin-text-secondary);">Etes-vous sur de vouloir supprimer ce match ? Cette action est irreversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-admin btn-admin-secondary" onclick="closeModal('deleteModal')">Annuler</button>
+                <button class="btn-admin btn-admin-danger" id="confirmDeleteBtn" onclick="confirmDeleteMatch()">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="admin.js"></script>
+    <script>
+        let currentPage = 1;
+        let searchTimeout;
+        let deleteMatchId = null;
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => loadAdminMatchs(), 300);
+        }
+
+        async function loadAdminMatchs() {
+            const container = document.getElementById('matchsTableContainer');
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const competition = document.getElementById('competitionFilter').value;
+
+            const data = await adminFetch('list_matchs', { search, status, competition_id: competition, page: currentPage });
+
+            if (data.success) {
+                const matchs = data.data.matchs;
+                if (matchs.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-futbol"></i><h3>Aucun match trouve</h3></div>';
+                    return;
+                }
+
+                let html = `<table class="admin-table"><thead><tr>
+                    <th>Match</th><th>Competition</th><th>Stade</th><th>Date</th><th>Prix</th><th>Places</th><th>Billets</th><th>Statut</th><th>Actions</th>
+                </tr></thead><tbody>`;
+
+                matchs.forEach(m => {
+                    html += `<tr>
+                        <td><div style="font-weight:600;">${m.equipe_domicile} vs ${m.equipe_exterieure}</div>
+                            <div style="font-size:0.75rem;color:var(--admin-text-muted);">${m.journee || '-'}</div></td>
+                        <td>${m.competition_name}</td>
+                        <td><div>${m.stade_nom}</div><div style="font-size:0.75rem;color:var(--admin-text-muted);">${m.ville}</div></td>
+                        <td style="font-size:0.82rem;">${formatDate(m.date_match)}</td>
+                        <td style="font-weight:600;">${formatPrice(m.prix_ticket)}</td>
+                        <td>${m.places_disponibles}</td>
+                        <td><span class="badge badge-info">${m.nb_tickets || 0}</span></td>
+                        <td>${getStatusBadge(m.statut)}</td>
+                        <td><div class="action-group">
+                            <button class="btn-admin-icon" title="Modifier" onclick="editMatch(${m.id})"><i class="fas fa-pen"></i></button>
+                            <button class="btn-admin-icon danger" title="Supprimer" onclick="promptDeleteMatch(${m.id})"><i class="fas fa-trash"></i></button>
+                        </div></td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+
+                // Pagination
+                if (data.data.pages > 1) {
+                    html += '<div class="pagination">';
+                    for (let i = 1; i <= data.data.pages; i++) {
+                        html += `<button class="pagination-btn ${i === data.data.page ? 'active' : ''}" onclick="currentPage=${i};loadAdminMatchs()">${i}</button>`;
+                    }
+                    html += '</div>';
+                }
+
+                container.innerHTML = html;
+            }
+        }
+
+        async function loadFormSelects() {
+            const [compRes, stadeRes] = await Promise.all([
+                adminFetch('list_competitions'),
+                adminFetch('list_stades')
+            ]);
+
+            if (compRes.success) {
+                const selects = [document.getElementById('competitionId'), document.getElementById('competitionFilter')];
+                selects.forEach(sel => {
+                    if (!sel) return;
+                    const firstOpt = sel.options[0];
+                    sel.innerHTML = '';
+                    sel.appendChild(firstOpt || new Option(sel.id === 'competitionFilter' ? 'Toutes les competitions' : 'Choisir...', ''));
+                    compRes.data.forEach(c => {
+                        sel.appendChild(new Option(c.name, c.id));
+                    });
+                });
+            }
+
+            if (stadeRes.success) {
+                const sel = document.getElementById('stadeId');
+                if (sel) {
+                    sel.innerHTML = '<option value="">Choisir un stade...</option>';
+                    stadeRes.data.forEach(s => {
+                        sel.appendChild(new Option(`${s.nom} (${s.ville})`, s.id));
+                    });
+                }
+            }
+        }
+
+        function openCreateMatchModal() {
+            document.getElementById('matchModalTitle').textContent = 'Nouveau match';
+            document.getElementById('matchForm').reset();
+            document.getElementById('matchId').value = '';
+            openModal('matchModal');
+        }
+
+        async function editMatch(id) {
+            const data = await adminFetch('get_match', { id });
+            if (data.success) {
+                const m = data.data;
+                document.getElementById('matchModalTitle').textContent = 'Modifier le match';
+                document.getElementById('matchId').value = m.id;
+                document.getElementById('equipeDomicile').value = m.equipe_domicile;
+                document.getElementById('equipeExterieure').value = m.equipe_exterieure;
+                document.getElementById('competitionId').value = m.competition_id;
+                document.getElementById('stadeId').value = m.stade_id;
+                document.getElementById('dateMatch').value = m.date_match ? m.date_match.replace(' ', 'T').slice(0, 16) : '';
+                document.getElementById('journee').value = m.journee || '';
+                document.getElementById('prixTicket').value = m.prix_ticket;
+                document.getElementById('placesDisponibles').value = m.places_disponibles;
+                document.getElementById('matchStatut').value = m.statut;
+                openModal('matchModal');
+            }
+        }
+
+        async function saveMatch() {
+            const id = document.getElementById('matchId').value;
+            const action = id ? 'update_match' : 'create_match';
+
+            const params = {
+                stade_id: document.getElementById('stadeId').value,
+                competition_id: document.getElementById('competitionId').value,
+                journee: document.getElementById('journee').value,
+                equipe_domicile: document.getElementById('equipeDomicile').value,
+                equipe_exterieure: document.getElementById('equipeExterieure').value,
+                date_match: document.getElementById('dateMatch').value.replace('T', ' '),
+                prix_ticket: document.getElementById('prixTicket').value,
+                places_disponibles: document.getElementById('placesDisponibles').value,
+                statut: document.getElementById('matchStatut').value
+            };
+
+            if (id) params.id = id;
+
+            const data = await adminFetch(action, params, 'POST');
+            if (data.success) {
+                showToast(id ? 'Match mis a jour' : 'Match cree avec succes');
+                closeModal('matchModal');
+                loadAdminMatchs();
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        function promptDeleteMatch(id) {
+            deleteMatchId = id;
+            openModal('deleteModal');
+        }
+
+        async function confirmDeleteMatch() {
+            if (!deleteMatchId) return;
+            const data = await adminFetch('delete_match', { id: deleteMatchId }, 'POST');
+            if (data.success) {
+                showToast('Match supprime');
+                closeModal('deleteModal');
+                loadAdminMatchs();
+            } else {
+                showToast(data.message, 'error');
+            }
+            deleteMatchId = null;
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAdmin = await checkAdminAuth();
+            if (!isAdmin) return;
+            await loadFormSelects();
+            loadAdminMatchs();
+        });
+    </script>
+</body>
+</html>

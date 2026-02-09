@@ -84,8 +84,11 @@
                 
                 if (data.success) {
                     showAlert('Connexion réussie ! Redirection...', 'success');
+                    const redirectUrl = (data.data && data.data.role === 'admin') 
+                        ? '../admin/dashboard.html' 
+                        : 'matchs.html';
                     setTimeout(() => {
-                        window.location.href = 'matchs.html';
+                        window.location.href = redirectUrl;
                     }, 1000);
                 } else {
                     showAlert(data.message, 'error');

@@ -81,7 +81,7 @@ function login() {
         jsonResponse(false, 'Email et mot de passe requis');
     }
     
-    $stmt = $conn->prepare("SELECT id, nom, prenom, email, password FROM users WHERE email = ?");
+    $stmt = $conn->prepare("SELECT id, nom, prenom, email, password, role, status FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -96,17 +96,24 @@ function login() {
         jsonResponse(false, 'Email ou mot de passe incorrect');
     }
     
+    // Vérifier si le compte est bloqué
+    if (isset($user['status']) && $user['status'] === 'blocked') {
+        jsonResponse(false, 'Votre compte a été bloqué. Contactez l\'administrateur.');
+    }
+    
     // Créer la session
     $_SESSION['user_id'] = $user['id'];
     $_SESSION['user_nom'] = $user['nom'];
     $_SESSION['user_prenom'] = $user['prenom'];
     $_SESSION['user_email'] = $user['email'];
+    $_SESSION['user_role'] = $user['role'] ?? 'user';
     
     jsonResponse(true, 'Connexion réussie', [
         'user_id' => $user['id'],
         'nom' => $user['nom'],
         'prenom' => $user['prenom'],
-        'email' => $user['email']
+        'email' => $user['email'],
+        'role' => $user['role'] ?? 'user'
     ]);
     
     $stmt->close();
@@ -124,7 +131,8 @@ function checkAuth() {
             'user_id' => $_SESSION['user_id'],
             'nom' => $_SESSION['user_nom'],
             'prenom' => $_SESSION['user_prenom'],
-            'email' => $_SESSION['user_email']
+            'email' => $_SESSION['user_email'],
+            'role' => $_SESSION['user_role'] ?? 'user'
         ]);
     } else {
         jsonResponse(false, 'Utilisateur non connecté');

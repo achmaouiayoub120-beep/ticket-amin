@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Billets - Admin Stade Ticket</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo">ST</div><div class="sidebar-brand">Stade Ticket<small>Administration</small></div></div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Principal</div>
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                <div class="sidebar-section-title">Gestion</div>
+                <a href="matchs.html" class="sidebar-link"><i class="fas fa-futbol"></i><span>Matchs</span></a>
+                <a href="stades.html" class="sidebar-link"><i class="fas fa-building"></i><span>Stades</span></a>
+                <a href="tickets.html" class="sidebar-link active"><i class="fas fa-ticket-alt"></i><span>Billets</span></a>
+                <a href="users.html" class="sidebar-link"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+                <div class="sidebar-section-title">Autre</div>
+                <a href="../frontend/matchs.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i><span>Voir le site</span></a>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="user-avatar" id="userAvatarSidebar">A</div><div class="user-info"><div class="user-name" id="userNameSidebar">Admin</div><div class="user-role">Administrateur</div></div></div></div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-title"><h1>Gestion des Billets</h1><p>Visualiser et gerer toutes les reservations</p></div>
+                </div>
+                <div class="topbar-right">
+                    <a href="../frontend/matchs.html" class="btn-back"><i class="fas fa-arrow-left"></i> Retour au site</a>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="admin-panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-ticket-alt"></i> Tous les billets</div>
+                        <div class="panel-actions">
+                            <div class="search-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="search-input" id="searchInput" placeholder="Reference, nom, email..." oninput="debounceSearch()">
+                            </div>
+                            <select class="filter-select" id="statusFilter" onchange="loadAdminTickets()">
+                                <option value="">Tous les statuts</option>
+                                <option value="reserve">Reserve</option>
+                                <option value="paye">Paye</option>
+                                <option value="annule">Annule</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="ticketsTableContainer">
+                        <div class="admin-loading"><div class="admin-spinner"></div><span>Chargement...</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="admin.js"></script>
+    <script>
+        let currentPage = 1;
+        let searchTimeout;
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => loadAdminTickets(), 300);
+        }
+
+        async function loadAdminTickets() {
+            const container = document.getElementById('ticketsTableContainer');
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+
+            const data = await adminFetch('list_tickets', { search, status, page: currentPage });
+
+            if (data.success) {
+                const tickets = data.data.tickets;
+                if (tickets.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-ticket-alt"></i><h3>Aucun billet trouve</h3></div>';
+                    return;
+                }
+
+                let html = `<table class="admin-table"><thead><tr>
+                    <th>Reference</th><th>Utilisateur</th><th>Match</th><th>Quantite</th><th>Montant</th><th>Statut</th><th>Date</th><th>Actions</th>
+                </tr></thead><tbody>`;
+
+                tickets.forEach(t => {
+                    html += `<tr>
+                        <td><span class="font-mono">${t.reference}</span></td>
+                        <td><div style="font-weight:600;">${t.user_prenom} ${t.user_nom}</div>
+                            <div style="font-size:0.75rem;color:var(--admin-text-muted);">${t.user_email}</div></td>
+                        <td><div style="font-weight:500;">${t.equipe_domicile} vs ${t.equipe_exterieure}</div>
+                            <div style="font-size:0.75rem;color:var(--admin-text-muted);">${t.stade_nom}</div></td>
+                        <td>${t.quantite}</td>
+                        <td style="font-weight:600;">${formatPrice(t.prix_total)}</td>
+                        <td>${getStatusBadge(t.statut)}</td>
+                        <td style="font-size:0.8rem;color:var(--admin-text-muted);">${formatDate(t.created_at)}</td>
+                        <td><div class="action-group">
+                            ${t.statut === 'reserve' ? `
+                                <button class="btn-admin btn-admin-sm btn-admin-primary" onclick="updateTicketStatus(${t.id}, 'paye')"><i class="fas fa-check"></i> Payer</button>
+                                <button class="btn-admin btn-admin-sm btn-admin-danger" onclick="updateTicketStatus(${t.id}, 'annule')"><i class="fas fa-times"></i></button>
+                            ` : ''}
+                            ${t.statut === 'paye' ? '<span class="text-muted" style="font-size:0.78rem;">Complet</span>' : ''}
+                            ${t.statut === 'annule' ? '<span class="text-muted" style="font-size:0.78rem;">Annule</span>' : ''}
+                        </div></td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+
+                if (data.data.pages > 1) {
+                    html += '<div class="pagination">';
+                    for (let i = 1; i <= data.data.pages; i++) {
+                        html += `<button class="pagination-btn ${i === data.data.page ? 'active' : ''}" onclick="currentPage=${i};loadAdminTickets()">${i}</button>`;
+                    }
+                    html += '</div>';
+                }
+
+                container.innerHTML = html;
+            }
+        }
+
+        async function updateTicketStatus(ticketId, status) {
+            const confirmMsg = status === 'paye' ? 'Marquer ce billet comme paye ?' : 'Annuler ce billet ?';
+            if (!confirm(confirmMsg)) return;
+
+            const data = await adminFetch('update_ticket_status', { ticket_id: ticketId, statut: status }, 'POST');
+            if (data.success) {
+                showToast(status === 'paye' ? 'Billet marque comme paye' : 'Billet annule');
+                loadAdminTickets();
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAdmin = await checkAdminAuth();
+            if (isAdmin) loadAdminTickets();
+        });
+    </script>
+</body>
+</html>

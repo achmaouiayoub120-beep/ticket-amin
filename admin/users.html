@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Utilisateurs - Admin Stade Ticket</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo">ST</div><div class="sidebar-brand">Stade Ticket<small>Administration</small></div></div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Principal</div>
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                <div class="sidebar-section-title">Gestion</div>
+                <a href="matchs.html" class="sidebar-link"><i class="fas fa-futbol"></i><span>Matchs</span></a>
+                <a href="stades.html" class="sidebar-link"><i class="fas fa-building"></i><span>Stades</span></a>
+                <a href="tickets.html" class="sidebar-link"><i class="fas fa-ticket-alt"></i><span>Billets</span></a>
+                <a href="users.html" class="sidebar-link active"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+                <div class="sidebar-section-title">Autre</div>
+                <a href="../frontend/matchs.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i><span>Voir le site</span></a>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="user-avatar" id="userAvatarSidebar">A</div><div class="user-info"><div class="user-name" id="userNameSidebar">Admin</div><div class="user-role">Administrateur</div></div></div></div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-title"><h1>Gestion des Utilisateurs</h1><p>Visualiser et gerer les comptes utilisateurs</p></div>
+                </div>
+                <div class="topbar-right">
+                    <a href="../frontend/matchs.html" class="btn-back"><i class="fas fa-arrow-left"></i> Retour au site</a>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="admin-panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-users"></i> Tous les utilisateurs</div>
+                        <div class="panel-actions">
+                            <div class="search-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="search-input" id="searchInput" placeholder="Rechercher par nom ou email..." oninput="debounceSearch()">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="usersTableContainer">
+                        <div class="admin-loading"><div class="admin-spinner"></div><span>Chargement...</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="admin.js"></script>
+    <script>
+        let searchTimeout;
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => loadAdminUsers(), 300);
+        }
+
+        async function loadAdminUsers() {
+            const container = document.getElementById('usersTableContainer');
+            const search = document.getElementById('searchInput').value;
+
+            const data = await adminFetch('list_users', { search });
+
+            if (data.success) {
+                const users = data.data;
+                if (users.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><h3>Aucun utilisateur trouve</h3></div>';
+                    return;
+                }
+
+                let html = `<table class="admin-table"><thead><tr>
+                    <th>Utilisateur</th><th>Email</th><th>Telephone</th><th>Role</th><th>Statut</th><th>Billets</th><th>Inscription</th><th>Actions</th>
+                </tr></thead><tbody>`;
+
+                users.forEach(u => {
+                    const isMainAdmin = u.id == 1;
+                    html += `<tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div class="user-avatar" style="width:32px;height:32px;font-size:0.75rem;">${(u.prenom || 'U').charAt(0)}${(u.nom || '').charAt(0)}</div>
+                                <div>
+                                    <div style="font-weight:600;">${u.prenom} ${u.nom}</div>
+                                    ${isMainAdmin ? '<div style="font-size:0.68rem;color:var(--admin-warning);">Compte principal</div>' : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:0.85rem;">${u.email}</td>
+                        <td style="font-size:0.85rem;color:var(--admin-text-muted);">${u.telephone || '-'}</td>
+                        <td>${getStatusBadge(u.role || 'user')}</td>
+                        <td>${getStatusBadge(u.status || 'active')}</td>
+                        <td><span class="badge badge-info">${u.nb_tickets}</span></td>
+                        <td style="font-size:0.8rem;color:var(--admin-text-muted);">${formatDate(u.created_at)}</td>
+                        <td>
+                            <div class="action-group">
+                                ${!isMainAdmin ? `
+                                    <button class="btn-admin btn-admin-sm btn-admin-secondary" onclick="toggleRole(${u.id}, '${u.role || 'user'}')">
+                                        <i class="fas fa-${u.role === 'admin' ? 'user' : 'shield-alt'}"></i>
+                                        ${u.role === 'admin' ? 'User' : 'Admin'}
+                                    </button>
+                                    <button class="btn-admin btn-admin-sm ${u.status === 'blocked' ? 'btn-admin-primary' : 'btn-admin-danger'}" onclick="toggleUserStatus(${u.id})">
+                                        <i class="fas fa-${u.status === 'blocked' ? 'unlock' : 'lock'}"></i>
+                                    </button>
+                                ` : '<span class="text-muted" style="font-size:0.78rem;">Protege</span>'}
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+        }
+
+        async function toggleRole(userId, currentRole) {
+            const newRole = currentRole === 'admin' ? 'user' : 'admin';
+            const confirmMsg = newRole === 'admin' ? 'Promouvoir en administrateur ?' : 'Retirer les droits admin ?';
+            if (!confirm(confirmMsg)) return;
+
+            const data = await adminFetch('update_user_role', { user_id: userId, role: newRole }, 'POST');
+            if (data.success) {
+                showToast('Role mis a jour');
+                loadAdminUsers();
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        async function toggleUserStatus(userId) {
+            if (!confirm('Changer le statut de cet utilisateur ?')) return;
+
+            const data = await adminFetch('toggle_user_status', { user_id: userId }, 'POST');
+            if (data.success) {
+                showToast('Statut mis a jour');
+                loadAdminUsers();
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isAdmin = await checkAdminAuth();
+            if (isAdmin) loadAdminUsers();
+        });
+    </script>
+</body>
+</html>
